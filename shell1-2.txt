@@ -145,3 +145,33 @@ show_book() {
     fi
     echo "$result"
 }
+
+main() {
+    init_temp
+    local choice
+    while true; do
+        echo ""
+        echo "-----------------------------------------"
+        echo "      Διαχείριση Καταλόγου Βιβλίων"
+        echo "-----------------------------------------"
+        echo "[1] Φόρτωση καταλόγου βιβλίων"
+        echo "[2] Αναζήτηση & προβολή βιβλίου με ISBN"
+        echo "[3] Τροποποίηση πεδίου βιβλίου"
+        echo "[4] Σελιδοποιημένη προβολή καταλόγου"
+        echo "[5] Αποθήκευση καταλόγου σε αρχείο"
+        echo "[6] Έξοδος"
+        read -r -p "Επιλογή: " choice
+
+        case "$choice" in
+            1) load_catalog ;;
+            2) show_book ;;
+            3) update_book ;;
+            4) view_catalog ;;
+            5) save_catalog ;;
+            6) cleanup_and_exit ;;
+            *) echo "Μη έγκυρη επιλογή. Επιλέξτε 1–6." ;;
+        esac
+    done
+}
+
+main
