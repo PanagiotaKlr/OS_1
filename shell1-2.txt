@@ -4,10 +4,10 @@
 # kai gia thn tropopoihsh enos pediou tou to pedio auto krinetai anagaio 
 # kai den mporei na einai keno
 
-DEF_FILE = "books.csv"
-TMP_CTL = ""
-CURR_FILE = ""
-CTL_LOADED = 0
+DEF_FILE="books.csv"
+TMP_CTL=""
+CURR_FILE=""
+CTL_LOADED=0
 
 # otan dhmiourgoume to temp vazoume 3 tuxaious xarakthres gia na mhn exoume error otan ksanaxrhsimopoihsoume thn sunarthsh
 create_temp_file() {
@@ -19,7 +19,7 @@ create_temp_file() {
 
 # gia na leitourgisoun oi leitourgies 2-5 prepei na exei prohghthei h fortwsh enos katalogou
 is_loaded() {
-    if [["CTL_LOADED" -ne 1 ]]; then
+    if [[ "CTL_LOADED" -ne 1 ]]; then
         echo "Δεν έχει επιλεχθεί κάποιος κατάλογος. Επιλέξτε πρώτα [1]."
         return 1
     fi 
@@ -27,9 +27,9 @@ is_loaded() {
 }
 
 validate_isbn() {
-    local isbn = "$1"
+    local isbn="$1"
 
-    if [[ -z "$isbn"]]; then
+    if [[ -z "$isbn" ]]; then
         echo "Το ISBN δεν μπορεί να είναι κενό."
         return 1
     fi 
@@ -48,20 +48,20 @@ load_catalog() {
     local filepath 
 
     read -r -p "Εισάγετε το filepath: " filepath
-    filepath = "${filepath:-$DEF_FILE}"
+    filepath="${filepath:-$DEF_FILE}"
 
     if [[ ! -f "$filepath" ]]; then
         echo "Το αρχείο '$filepath' δεν υπάρχει."
         return 1
     fi 
 
-    if [[ ! -f "$filepath" ]]; then
+    if [[ ! -r "$filepath" ]]; then
         echo "Δεν έχετε δικαιώματα ανάγνωσης για το '$filepath'."
         return 1
     fi 
 
     local check_field_un
-    check_field_un =$(awk -F";" '
+    check_field_un=$(awk -F";" '
         {
             num_of_fields = NF 
             num_of_rows = NR
@@ -81,7 +81,8 @@ load_catalog() {
 #   ' "$filepath"
 #   )
 # αν μας πειραζουν τα κενα isbn
-        num_of_rows > 1 {
+        num_of_rows == 1 && $1 == "ISBN" { next }
+        {
             if ($1 ~ /^[[:space:]]*$/) {
                 print "Στην γραμμή  " num_of_rows " το ISBN είναι κενό."
                 exit 3
@@ -96,12 +97,12 @@ load_catalog() {
 
     local status=$?
     if [[ "$status" -ne 0 ]]; then
-        echo "Σφάλμα επικύρωσης καταλόγου: $check_msg"
+        echo "Σφάλμα επικύρωσης καταλόγου: $check_field_un"
         return 1
     fi
 
     # Αντιγραφή στο προσωρινό αρχείο
-    if ! cp "$filepath" "$TMP_CATALOG"; then
+    if ! cp "$filepath" "$TMP_CTL"; then
         echo "Αδυναμία εγγραφής στο προσωρινό αρχείο."
         return 1
     fi
@@ -121,7 +122,7 @@ show_book() {
 
     local result
     result=$(awk -F";" -v target="$isbn" '
-        $1 == target {
+        $1 "" == target && $1 != "ISBN" {
             found = 1
             print "------------------------------------------"
             print "ISBN          : " $1
@@ -137,7 +138,7 @@ show_book() {
         END {
             if (!found) exit 1
         }
-    ' "$TMP_CATALOG")
+    ' "$TMP_CTL")
 
     if [[ $? -ne 0 ]]; then
         echo "Δεν βρέθηκε βιβλίο με ISBN: $isbn"
