@@ -11,7 +11,7 @@ CTL_LOADED=0
 
 # otan dhmiourgoume to temp vazoume 3 tuxaious xarakthres gia na mhn exoume error otan ksanaxrhsimopoihsoume thn sunarthsh
 create_temp_file() {
-    TMP_CTL = $(mktemp /tmp/books_ctl.XXX) || {
+    TMP_CTL=$(mktemp /tmp/books_ctl.XXX) || {
         echo "Σφάλμα δημιουργίας προσωρινού αρχείου" >&2
         exit 1
     }
@@ -19,7 +19,7 @@ create_temp_file() {
 
 # gia na leitourgisoun oi leitourgies 2-5 prepei na exei prohghthei h fortwsh enos katalogou
 is_loaded() {
-    if [[ "CTL_LOADED" -ne 1 ]]; then
+    if [[ "$CTL_LOADED" -ne 1 ]]; then
         echo "Δεν έχει επιλεχθεί κάποιος κατάλογος. Επιλέξτε πρώτα [1]."
         return 1
     fi 
@@ -148,7 +148,7 @@ show_book() {
 }
 
 main() {
-    init_temp
+    create_temp_file
     local choice
     while true; do
         echo ""
