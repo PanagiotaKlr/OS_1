@@ -1,0 +1,269 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+
+\usepackage{graphicx}
+\usepackage{fontspec}
+\usepackage[english,greek]{babel}
+\setmainfont{Arial}
+\setsansfont{Arial}
+\setmonofont{Courier New}
+
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{fvextra}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{lilacdark}{HTML}{4A355C}
+\definecolor{lilacmain}{HTML}{7B5E99}
+\definecolor{lilacsoft}{HTML}{B9A1CE}
+\definecolor{lilacbg}{HTML}{F6F2FA}
+
+% --- ΣΤΟΙΧΕΙΑ ΜΑΘΗΜΑΤΟΣ & ΟΜΑΔΑΣ ---
+\newcommand{\course}{Μάθημα: Λειτουργικά Συστήματα}
+\newcommand{\lab}{Τμήμα Μηχανικών Η/Υ \& Πληροφορικής}
+\newcommand{\titlelab}{1η Εργαστηριακή Άσκηση}
+\newcommand{\dateofsubmission}{Ημερομηνία: [Ημερομηνία Υποβολής]}
+
+\begin{document}
+
+% --- ΕΞΩΦΥΛΛΟ ---
+\begin{titlepage}
+    \begin{center}
+        \vspace*{1cm}
+        \includegraphics[width=10cm]{logo.png}\\[1cm]
+        {\large \textbf{\textcolor{lilacdark}{\lab}}}\\[0.3cm]
+        {\large \course}\\[1.2cm]
+        {\color{lilacmain}\hrule height 1.2pt}
+        \vspace{0.4cm}
+        {\Huge \textbf{\textcolor{lilacdark}{\titlelab}}}\\[0.3cm]
+        \vspace{0.4cm}
+        {\color{lilacmain}\hrule height 1.2pt}
+        \vspace{1.8cm}
+
+        \begin{tabular}{@{}lll@{}}
+            \toprule
+            {Καλιώρα Παναγιώτα} & {1115483} & {up1115483@ac.upatras.gr} \\
+            {Αγγελική} & {111} & {up111@ac.upatras.gr} \\
+            {Μυλωνά Πελαγία-Ηλέκτρα} & {111} & {up111@ac.upatras.gr} \\
+            \bottomrule
+        \end{tabular}
+
+        \vspace{1.5cm}
+        {\large \dateofsubmission}
+        \vfill
+        {\small \textcolor{lilacdark}{Ακαδημαϊκό Έτος 2026-2027}}
+    \end{center}
+\end{titlepage}
+
+% --- ΠΙΝΑΚΑΣ ΠΕΡΙΕΧΟΜΕΝΩΝ ---
+\tableofcontents
+\newpage
+
+% --- ΚΑΤΑΣΤΑΣΗ ΥΛΟΠΟΙΗΣΗΣ ---
+\section*{Κατάσταση Υλοποίησης \& Λειτουργικότητας}
+
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Ερώτημα} & \textbf{Αντικείμενο} & \textbf{Υλοποίηση} & \textbf{Κατάσταση Λειτουργίας} \\
+        \midrule
+        1.1 & Φόρτωση καταλόγου βιβλίων & Υλοποιήθηκε & Λειτουργεί σωστά \\
+        1.2 & Αναζήτηση \& προβολή με ISBN & Υλοποιήθηκε & Λειτουργεί σωστά \\
+        1.3--1.6 &  &  &  \\
+        2 & Συγχρονισμός \& σημαφόροι & Υλοποιήθηκε & Λειτουργεί σωστά \\
+        3.1 & Round Robin & &  \\
+        3.2 & Preemptive Priority & Υλοποιήθηκε & Ολοκληρωμένη ανάλυση \\
+        3.3 & Σύγκριση αλγορίθμων &  &  \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% --- ΜΕΡΟΣ 1 ---
+\section{Shell Scripting: Διαχείριση Καταλόγου Βιβλίων}
+
+\subsection{Σχεδιασμός Φόρτωσης Καταλόγου (\texttt{load\_catalog})}
+Η συνάρτηση load\_catalog υλοποιεί τη φόρτωση, την επικύρωση και την αντιγραφή του αρχείου δεδομένων σε ένα προσωρινό αρχείο εργασίας (\$TMP\_CATALOG), ώστε όλες οι μετέπειτα λειτουργίες εκτελούνται σε αντίγραφο χωρίς να αλλοιώνεται το αρχικό αρχείο πριν επιλεγεί η αποθήκευση. Επιπλέον έτσι δεν κινδυνεύουν να καταστραφούν τα δεδομένα του αρχικού αρχείου αν το πρόγραμμα τερματίσει απότομα η δυσλειτουργήσει.
+
+\begin{itemize}
+    \item \textbf{Προεπιλογή αρχείου:} Αν ο χρήστης πατήσει Enter χωρίς να εισαγάγει διαδρομή, χρησιμοποιείται αυτόματα το προεπιλεγμένο αρχείο \texttt{books.csv}.
+    \item \textbf{Έλεγχος πρόσβασης:} Επιβεβαιώνεται ότι το αρχείο υπάρχει ως κανονικό αρχείο και διαθέτει δικαιώματα ανάγνωσης.
+    \item \textbf{Επικύρωση δομής και μοναδικότητας:} Μέσω της εντολής \texttt{awk} με διαχωριστικό το ερωτηματικό (\texttt{;}), 
+    αγνοούνται οι κενές γραμμές,
+    ελέγχεται ότι κάθε εγγραφή περιέχει ακριβώς 7 πεδία και
+    αξιοποιείται συσχετιστικός πίνακας για τον εντοπισμό διπλότυπων και κενών ISBN. Διαφορετικοί κωδικοί εξόδου διαχωρίζουν τα σφάλματα.
+    Στην εκφώνηση δεν ζητήθηκε ρητά να απορρίπτουμε τα κενά ISBN.
+    Εάν τα δεχόμασταν,
+    δεν θα μπορούσαμε να χρησιμοποιήσουμε την λειτουργία αναζήτησης.
+    Για αυτόν τον λόγο αποφασίσαμε να βγάζουμε σφάλμα όταν ένα  
+    ISBN λείπει. 
+\end{itemize}
+
+\subsection{Σχεδιασμός Αναζήτησης \& Προβολής με ISBN (\texttt{show\_book})}
+Η αναζήτηση εκτελείται μόνο εφόσον έχει προηγηθεί επιτυχής φόρτωση καταλόγου. Η είσοδος του χρήστη ελέγχεται ως προς τη μορφή της (μη κενή, μόνο ψηφία, παύλες και χαρακτήρας ελέγχου X/x), ώστε να απορρίπτονται άκυροι χαρακτήρες και το διαχωριστικό πεδίων.
+
+\begin{itemize}
+    \item \textbf{Λογική εντοπισμού:} Με χρήση της \texttt{awk} αναζητείται ακριβής ταύτιση αποκλειστικά στο πρώτο πεδίο κάθε γραμμής. Αν εντοπιστεί η εγγραφή, εκτυπώνονται τα 7 πεδία με σαφείς ετικέτες και η αναζήτηση τερματίζει άμεσα. Σε αντίθετη περίπτωση επιστρέφεται διαγνωστικό μήνυμα μη εύρεσης.
+\end{itemize}
+
+% --- ΜΕΡΟΣ 2 ---
+\section{Συγχρονισμός Διεργασιών και Σημαφόροι}
+
+Η προσομοίωση του σταθμού ταχείας φόρτισης με $M$ θύρες και $N$ ηλεκτρικά οχήματα υλοποιήθηκε σε γλώσσα C αποκλειστικά με διεργασίες (\texttt{fork()}) και μηχανισμούς POSIX IPC (ανώνυμη κοινόχρηστη μνήμη \texttt{MAP\_SHARED} και διαμοιραζόμενους σημαφόρους \texttt{sem\_t} με \texttt{pshared = 1}). 
+
+\begin{table}[h!]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Πόρος Κοινής Μνήμης} & \textbf{Τύπος} & \textbf{Αρχική Τιμή} & \textbf{Σκοπός} \\
+        \midrule
+        \texttt{free\_slots} & \texttt{sem\_t} & $M$ & Μετρητικός σημαφόρος ελεύθερων θυρών. \\
+        \texttt{mutex} & \texttt{sem\_t} & $1$ & Δυαδικός σημαφόρος αμοιβαίου αποκλεισμού. \\
+        \texttt{occupied[M]} & \texttt{int[]} & $0$ & Κατάσταση θυρών ($0$ = ελεύθερη, PID = κατειλημμένη). \\
+        \texttt{total\_charges} & \texttt{int} & $0$ & Συνολικό πλήθος ολοκληρωμένων φορτίσεων. \\
+        \texttt{active\_vehicles} & \texttt{int} & $0$ & Πλήθος οχημάτων που φορτίζουν ταυτόχρονα. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection*{Ροή Συγχρονισμού}
+\begin{itemize}
+    \item \textbf{Άφιξη και αναμονή:} Κάθε διεργασία-όχημα καλεί αναμονή στον σημαφόρο \texttt{free\_slots}. Αν όλες οι $M$ θύρες είναι κατειλημμένες, μπλοκάρεται αυτόματα μέχρι να αποδεσμευτεί θύρα.
+    \item \textbf{Δέσμευση θύρας:} Εντός κρίσιμης περιοχής που προστατεύεται από το \texttt{mutex}, εντοπίζεται η πρώτη ελεύθερη θύρα $k$, καταχωρείται το PID του οχήματος και αυξάνεται ο μετρητής ενεργών οχημάτων.
+    \item \textbf{Παράλληλη φόρτιση:} Η διάρκεια φόρτισης εκτελείται εκτός κρίσιμης περιοχής, ώστε έως $M$ οχήματα να φορτίζουν πραγματικά παράλληλα.
+    \item \textbf{Αποδέσμευση και καθαρισμός:} Μετά τη φόρτιση, το όχημα κλειδώνει ξανά το \texttt{mutex}, απελευθερώνει τη θύρα, ενημερώνει τα στατιστικά και ειδοποιεί τον \texttt{free\_slots}. Η γονική διεργασία αναμένει όλα τα παιδιά, καταστρέφει τους σημαφόρους και αποδεσμεύει την κοινόχρηστη μνήμη.
+\end{itemize}
+
+\section{Χρονοπρογραμματισμός Διεργασιών}
+
+\subsection{Χρονοπρογραμματισμός Προτεραιότητας με Προεκτόπιση}
+
+\subsubsection{Αλγοριθμικό Σκεπτικό \& Ψευδοκώδικας}
+Σε κάθε χρονικό σημείο απόφασης (άφιξη ή ολοκλήρωση διεργασίας), επιλέγεται η έτοιμη διεργασία με τη μικρότερη αριθμητική τιμή προτεραιότητας. Προεκτόπιση επιτρέπεται μόνο όταν η νέα άφιξη έχει αυστηρά υψηλότερη προτεραιότητα από την ήδη εκτελούμενη. Σε ισοβαθμία προτεραιότητας, η τρέχουσα συνεχίζει και οι υπόλοιπες εξυπηρετούνται με σειρά FCFS.
+
+\begin{verbatim}
+t <- 0; current <- NONE; queue <- {}
+WHILE unfinished processes exist:
+    Add all processes with arrival == t to queue
+    IF current == NONE:
+        current <- process in queue with min(priority) (tie: min(arrival))
+    ELSE IF exists p in queue with p.priority < current.priority:
+        Re-insert current into queue
+        current <- p
+    Execute current for 1 ms; t <- t + 1; current.remaining <- current.remaining - 1
+    IF current.remaining == 0:
+        Record CT = t; current <- NONE
+\end{verbatim}
+
+\subsubsection{Εξέλιξη Εκτέλεσης \& Διάγραμμα Gantt}
+\begin{itemize}
+    \item \textbf{t = 0 - 4 ms:} Εκτελείται η P1 (PR=3, 24 ms).
+    \item \textbf{t = 4 ms:} Φτάνει η P2 (PR=1 $<$ 3). Έχει μεγαλύτερη προτεραιότητα οπότε προεκτοπίζει την P1 (20 ms) και ξεκινάει να εκτελείται.
+    \item \textbf{t = 4 - 8 ms:} Εκτελείται η P2 (PR=1, 12-4 ms).
+    \item \textbf{t = 8 ms:} Φτάνει η P3 (PR=2 $>$ 1). Μπαίνει στην ουρά μπροστά από την P1 αφού έχει μεγαλύτερη προτεραιότητα από αυτή αλλά μικρότερη από την Ρ2. Η P2 συνεχίζει. (Ουρά: Ρ3, Ρ1).
+    \item \textbf{t = 8 - 14 ms:} Εκτελείται η P2 (PR=1, 8-6 ms).
+    \item \textbf{t = 14 ms:} Φτάνει η P4 (PR=1 == 1). Έχει ίδια προτεραιότητα, οπότε η P2 συνεχίζει. (Ουρά: Ρ4, Ρ3, Ρ1).
+    \item \textbf{t = 14 - 16 ms:} Εκτελείται η P2 (PR=1, 2-2 ms).
+    \item \textbf{t = 16 ms:} Ολοκληρώνεται η P2. (Ουρά: Ρ4, Ρ3, Ρ1).
+    \item \textbf{t = 16 - 20 ms:} Εκτελείται η P4 (PR=1, 8-4 ms) ως η διεργασία με την υψηλότερη προτεραιότητα στην ουρά.
+    \item \textbf{t = 20 ms:} Φτάνει η P5 (PR=4 $>$ 1) και μπαίνει τελευταία στην ουρά. Η P4 συνεχίζει. (Ουρά: Ρ3, Ρ1, Ρ5).
+    \item \textbf{t = 20 - 24 ms:} Εκτελείται η P4 (PR=1, 4-4 ms).
+    \item \textbf{t = 24 ms:} Ολοκληρώνεται η P4. (Ουρά: Ρ3, Ρ1, Ρ5).
+    \item \textbf{t = 24 - 26 ms:} Εκτελείται η P3 (18-2 ms).
+    \item \textbf{t = 26 ms:} Φτάνει η P6. Έχει ίδια προτεραιότητα, οπότε η P3 συνεχίζει, αλλά μεγαλύτερη από των Ρ1, Ρ5 οπότε μπαίνει μπροστά στην ουρά. (Ουρά: Ρ6, Ρ1, Ρ5).
+    \item \textbf{t = 26 - 42 ms:} Εκτελείται η P3 (16-16 ms).
+    \item \textbf{t = 42 ms:} Ολοκληρώνεται η P3. (Ουρά: Ρ6, Ρ1, Ρ5).
+    \item \textbf{t = 42 - 48 ms:} Εκτελείται η P6 (PR=2, 6-6 ms).
+    \item \textbf{t = 48 ms:} Ολοκληρώνεται η P6. (Ουρά: Ρ1, Ρ5).
+    \item \textbf{t = 48 - 68 ms:} Εκτελείται η P1 (PR=3, 20-20 ms).
+    \item \textbf{t = 68 ms:} Ολοκληρώνεται η P1. (Ουρά: Ρ5).
+    \item \textbf{t = 68 - 83 ms:} Εκτελείται η P5 (PR=4, 15-15 ms).
+    \item \textbf{t = 83 ms:} Ολοκληρώνεται η Ρ5.
+\end{itemize}
+
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=0.175cm, y=1cm]
+        % P1: 0-4 (4ms)
+        \fill[lilacsoft!80] (0,0) rectangle (4,1.1);
+        \draw[lilacdark] (0,0) rectangle (4,1.1);
+        \node[font=\small\bfseries, text=lilacdark] at (2,0.55) {P1};
+
+        % P2: 4-16 (12ms)
+        \fill[lilacmain!70] (4,0) rectangle (16,1.1);
+        \draw[lilacdark] (4,0) rectangle (16,1.1);
+        \node[font=\small\bfseries, text=white] at (10,0.55) {P2};
+
+        % P4: 16-24 (8ms)
+        \fill[lilacdark!85] (16,0) rectangle (24,1.1);
+        \draw[lilacdark] (16,0) rectangle (24,1.1);
+        \node[font=\small\bfseries, text=white] at (20,0.55) {P4};
+
+        % P3: 24-42 (18ms)
+        \fill[lilacmain!50] (24,0) rectangle (42,1.1);
+        \draw[lilacdark] (24,0) rectangle (42,1.1);
+        \node[font=\small\bfseries, text=lilacdark] at (33,0.55) {P3};
+
+        % P6: 42-48 (6ms)
+        \fill[lilacsoft!45] (42,0) rectangle (48,1.1);
+        \draw[lilacdark] (42,0) rectangle (48,1.1);
+        \node[font=\small\bfseries, text=lilacdark] at (45,0.55) {P6};
+
+        % P1: 48-68 (20ms)
+        \fill[lilacsoft!80] (48,0) rectangle (68,1.1);
+        \draw[lilacdark] (48,0) rectangle (68,1.1);
+        \node[font=\small\bfseries, text=lilacdark] at (58,0.55) {P1};
+
+        % P5: 68-83 (15ms)
+        \fill[lilacmain!40] (68,0) rectangle (83,1.1);
+        \draw[lilacdark] (68,0) rectangle (83,1.1);
+        \node[font=\small\bfseries, text=lilacdark] at (75.5,0.55) {P5};
+
+        % Χρονικός άξονας και σημειώσεις
+        \draw[lilacdark, thick] (0,-0.15) -- (83,-0.15);
+        \foreach \t in {0, 4, 16, 24, 42, 48, 68, 83} {
+            \draw[lilacdark] (\t, 0) -- (\t, -0.28);
+            \node[below, font=\footnotesize, text=lilacdark] at (\t, -0.28) {\t};
+        }
+        \node[below, font=\small, text=lilacdark] at (41.5, -0.85) {Χρόνος (ms)};
+    \end{tikzpicture}
+    \caption{Διάγραμμα Gantt για Preemptive Priority (0--83 ms)}
+\end{figure}
+
+\subsubsection{Υπολογισμός Χρόνου Διεκπεραίωσης (ΧΔ) \& Χρόνου Αναμονής (ΧΑ)}
+Χρησιμοποιούνται οι σχέσεις $\text{ΧΔ} = \text{Ολοκλήρωση} - \text{Άφιξη}$ και $\text{ΧΑ} = \text{ΧΔ} - \text{Εκτέλεση}$:
+
+\begin{table}[H]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lcccccc@{}}
+        \toprule
+        \textbf{Διεργασία} & \textbf{Άφιξη (ms)} & \textbf{Εκτέλεση (ms)} & \textbf{Προτερ.} & \textbf{Ολοκλ. (ms)} & \textbf{ΧΔ (ms)} & \textbf{ΧΑ (ms)} \\
+        \midrule
+        P1 & 0 & 24 & 3 & 68 & 68 & 44 \\
+        P2 & 4 & 12 & 1 & 16 & 12 & 0 \\
+        P3 & 8 & 18 & 2 & 42 & 34 & 16 \\
+        P4 & 14 & 8 & 1 & 24 & 10 & 2 \\
+        P5 & 20 & 15 & 4 & 83 & 63 & 48 \\
+        P6 & 26 & 6 & 2 & 48 & 22 & 16 \\
+        \midrule
+        \textbf{Μέσος Όρος} & -- & -- & -- & -- & \textbf{34.83} & \textbf{21.00} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\[
+\overline{\text{ΧΔ}} = \frac{209}{6} \approx 34.83\text{ ms}, \qquad
+\overline{\text{ΧΑ}} = \frac{126}{6} = 21.00\text{ ms}.
+\]
+
+\end{document}

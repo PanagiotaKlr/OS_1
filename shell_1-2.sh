@@ -138,7 +138,7 @@ show_book() {
 }
 
 main() {
-    init_temp
+    create_temp_file
     local choice
     while true; do
         echo ""
