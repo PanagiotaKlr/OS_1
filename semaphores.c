@@ -40,7 +40,7 @@ void vehicle(shared_data *s, int id) {
     }
     s->occupied[k] = 1;
     s->active_vehicles++;
-    printf("Όχημα %d: φορτίζει τη θύρα %d\n", id, k);
+    printf("Όχημα %d: φορτίζει στη θύρα %d\n", id, k);
 
     sem_post(&s->mutex);
 
@@ -91,8 +91,15 @@ int main(int argc, char *argv[]) {
 
     // dieuthinsh/ 1-> oi shmaforoi xrhsimopoiountai 
     // apo diaforetikes diergasies/ arxikh timh 
-    sem_init(&s->free_slots, 1, M);
-    sem_init(&s->mutex, 1, 1);
+    //sem_init(&s->free_slots, 1, M);
+    //sem_init(&s->mutex, 1, 1);
+    // evala extra elegxo giati ta macos den uposthrizoun posix unnamed shmaforous alla hthela na to dokimasw
+    if (sem_init(&s->free_slots, 1, M) == -1 ||
+        sem_init(&s->mutex, 1, 1) == -1) {
+        perror("sem_init");
+        munmap(s, sizeof(shared_data));
+        return 1;
+    }
 
     // fork (oxhmata)
     for (i = 0; i < N; i++) {
@@ -115,7 +122,7 @@ int main(int argc, char *argv[]) {
     for (i = 0; i < N; i++){
         wait(NULL);
     }
-    
+
     printf("Συνολικές φορτίσεις: %d\n", s->total_charges);
     printf("Ενεργά οχήματα: %d\n", s->active_vehicles);
 
